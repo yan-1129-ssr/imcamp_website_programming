@@ -25,23 +25,20 @@
   }
 
   function getPreferredTheme() {
-    if (window.matchMedia("(prefers-color-scheme: light)").matches) {
-      return "light";
-    }
-    return "dark";
+    return "light";
   }
 
   function applyTheme(theme) {
     const root = document.documentElement;
-    if (theme === "light") {
-      root.setAttribute("data-theme", "light");
+    if (theme === "dark") {
+      root.setAttribute("data-theme", "dark");
     } else {
       root.removeAttribute("data-theme");
     }
     if (themeToggle) {
       themeToggle.setAttribute(
         "aria-label",
-        theme === "light" ? "切換為深色主題" : "切換為淺色主題"
+        theme === "dark" ? "切換為淺色主題" : "切換為深色主題"
       );
     }
   }
@@ -53,8 +50,8 @@
   }
 
   function toggleTheme() {
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    const next = isLight ? "dark" : "light";
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const next = isDark ? "light" : "dark";
     applyTheme(next);
     setStoredTheme(next);
   }
@@ -149,6 +146,29 @@
     }
   }
 
+  function initTabs() {
+    const tabButtons = document.querySelectorAll(".tabs__btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    if (!tabButtons.length) return;
+
+    tabButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const target = btn.getAttribute("data-tab");
+        tabButtons.forEach(function (b) {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-selected", "false");
+        });
+        tabPanels.forEach(function (panel) {
+          const isMatch = panel.getAttribute("data-panel") === target;
+          panel.classList.toggle("is-active", isMatch);
+          panel.hidden = !isMatch;
+        });
+        btn.classList.add("is-active");
+        btn.setAttribute("aria-selected", "true");
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initTheme();
     if (themeToggle) {
@@ -158,5 +178,6 @@
     initSmoothScroll();
     initReveal();
     initYear();
+    initTabs();
   });
 })();
